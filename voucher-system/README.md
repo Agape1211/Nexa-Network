@@ -25,6 +25,7 @@ Voucher issuing is available to owners, administrators, and voucher agents. Pack
 ```bash
 npm install
 cp .env.example .env.local
+chmod 600 .env.local
 ```
 
 For a local Supabase stack, run:
@@ -49,6 +50,8 @@ Open [http://localhost:3000](http://localhost:3000), create an account, confirm 
 ## Database and security
 
 Tenant-owned records carry `tenant_id` and use row-level security. The voucher sale operation runs in one database transaction: it looks up a code digest, checks tenant role and package status, locks the voucher, writes its linked manual transaction, and marks it sold. The private routine verifies the caller because it needs to read the digest without granting that column to clients. Voucher codes are never written to audit metadata.
+
+`.env.local` is ignored by Git and should remain readable only by its owner. The Next.js config refuses Supabase `sb_secret_` keys and legacy `service_role` JWTs in `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and blocks public environment variable names that indicate secrets, service-role keys, access tokens, or private keys. Only the publishable key belongs in that browser-visible variable.
 
 Manual sale methods do not initiate charges. Pending payments can be confirmed by an owner, administrator, or accountant. The database enforces one transaction per voucher.
 

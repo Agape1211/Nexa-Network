@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertNoBrowserSecretNames, assertPublicSupabaseKey, removeInsecureTlsOverride } from '../src/lib/supabase/key-safety.js';
 import { validateCredentials, validatePackageInput, validateTenantInput, validateTransactionId, validateVoucherBatchInput, validateVoucherSaleInput } from '../src/lib/validation.js';
 
 test('tenant input is normalized and bounded', () => {
@@ -53,6 +54,29 @@ test('payment confirmation accepts only UUID transaction identifiers', () => {
   });
   assert.ok('error' in validateTransactionId('../another-tenant'));
   assert.ok('error' in validateTransactionId(null));
+});
+
+test('public Supabase configuration rejects secret API keys', () => {
+  assert.doesNotThrow(() => assertPublicSupabaseKey('sb_publishable_example'));
+  assert.throws(() => assertPublicSupabaseKey('sb_secret_example'), /contains a Supabase secret key/);
+
+  const serviceRolePayload = Buffer.from(JSON.stringify({ role: 'service_role' })).toString('base64url');
+  const anonPayload = Buffer.from(JSON.stringify({ role: 'anon' })).toString('base64url');
+  assert.throws(() => assertPublicSupabaseKey(`eyJhbGciOiJIUzI1NiJ9.${serviceRolePayload}.signature`), /legacy service_role key/);
+  assert.doesNotThrow(() => assertPublicSupabaseKey(`eyJhbGciOiJIUzI1NiJ9.${anonPayload}.signature`));
+});
+
+test('environment names reject secrets marked for browser exposure', () => {
+  assert.doesNotThrow(() => assertNoBrowserSecretNames({ NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co' }));
+  assert.throws(() => assertNoBrowserSecretNames({ NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY: 'redacted' }), /marked for browser exposure/);
+  assert.throws(() => assertNoBrowserSecretNames({ NEXT_PUBLIC_PRIVATE_KEY: 'redacted' }), /marked for browser exposure/);
+});
+
+test('the app removes the insecure Node TLS override before starting', () => {
+  const environment = { NODE_TLS_REJECT_UNAUTHORIZED: '0', NODE_ENV: 'development' };
+  assert.equal(removeInsecureTlsOverride(environment), true);
+  assert.equal('NODE_TLS_REJECT_UNAUTHORIZED' in environment, false);
+  assert.equal(removeInsecureTlsOverride(environment), false);
 });
 
 test('voucher batch requires a valid package identifier and a bounded quantity', () => {
