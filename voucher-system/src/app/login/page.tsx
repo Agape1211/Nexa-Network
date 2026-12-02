@@ -1,0 +1,9 @@
+import { signIn, signUp } from '@/actions/auth';
+import Link from 'next/link';
+
+type LoginProps = { searchParams: Promise<{ error?: string; message?: string }> };
+
+export default async function Login({ searchParams }: LoginProps) {
+  const params = await searchParams;
+  return <main className="auth-page"><Link className="brand" href="/"><span className="brand-mark">N</span>Nexa<span className="brand-muted">Network</span></Link><section className="auth-card"><div className="eyebrow">SECURE WORKSPACE</div><h1>Welcome back.</h1><p>Sign in to manage your network operations.</p>{params.error && <div className="form-message error" role="alert">{params.error}</div>}{params.message && <div className="form-message success" role="status">{params.message}</div>}<form action={signIn} className="auth-form"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" maxLength={254} required /><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" minLength={10} maxLength={128} required /><button className="button button-primary" type="submit">Sign in <span aria-hidden="true">→</span></button></form><div className="auth-divider"><span>NEW TO NEXA?</span></div><form action={signUp} className="auth-form"><label htmlFor="new-email">Create an account with email</label><input id="new-email" name="email" type="email" autoComplete="email" maxLength={254} required /><label htmlFor="new-password">Create a password</label><input id="new-password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required /><button className="button button-outline full-width" type="submit">Create account</button></form></section><p className="auth-footnote">By continuing, you agree to use this service in accordance with your organization&apos;s policies.</p></main>;
+}

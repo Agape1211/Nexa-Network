@@ -1,0 +1,16 @@
+{
+  "name": "wifi-voucher-system-workspace",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm --prefix voucher-system run dev",
+    "build": "npm --prefix voucher-system run build",
+    "lint": "npm --prefix voucher-system run lint",
+    "typecheck": "npm --prefix voucher-system run typecheck",
+    "test": "npm --prefix voucher-system test",
+    "start": "npm --prefix voucher-system start",
+    "audit": "npm --prefix voucher-system audit --omit=dev"
+  }
+}
