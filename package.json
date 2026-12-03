@@ -12,5 +12,8 @@
     "test": "npm --prefix voucher-system test",
     "start": "npm --prefix voucher-system start",
     "audit": "npm --prefix voucher-system audit --omit=dev"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
   }
 }
